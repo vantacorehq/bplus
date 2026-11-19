@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320">
+  <rect width="1200" height="320" fill="#07090d"/>
+  <defs>
+    <pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#18202b" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="320" fill="url(#g)"/>
+  <rect width="8" height="320" fill="#b48cff"/>
+  <text x="56" y="148" fill="#e8edf2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="72">bplus</text>
+  <text x="56" y="196" fill="#8b97a8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="22">B+ tree, in memory</text>
+  <text x="820" y="118" fill="#b48cff" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="18">[ 20 | 50 ]</text>
+  <text x="760" y="156" fill="#d0d7e2" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="16">[ 10 15 ] [ 20 32 ] [ 50 71 ]</text>
+  <text x="760" y="186" fill="#8b97a8" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14">leaf chain, keys live in the leaves</text>
+</svg>
