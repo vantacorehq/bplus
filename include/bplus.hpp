@@ -24,6 +24,17 @@ public:
     static_assert(MaxKeys >= 4, "MaxKeys must be at least 4");
     static_assert(std::is_copy_constructible<K>::value, "key is copied into separators");
     static_assert(std::is_copy_constructible<V>::value, "value is copied on insert");
+    static_assert(std::is_copy_assignable<K>::value, "key separators must be assignable");
+    static_assert(std::is_move_constructible<K>::value && std::is_move_assignable<K>::value,
+                  "keys must be movable");
+    static_assert(std::is_move_constructible<V>::value && std::is_move_assignable<V>::value,
+                  "values must be movable");
+    static_assert(std::is_nothrow_move_constructible<K>::value &&
+                      std::is_nothrow_move_assignable<K>::value,
+                  "key moves must not throw");
+    static_assert(std::is_nothrow_move_constructible<V>::value &&
+                      std::is_nothrow_move_assignable<V>::value,
+                  "value moves must not throw");
 
     class iterator;
 
@@ -73,12 +84,18 @@ private:
         std::vector<K> keys;
         std::vector<V> vals;
         Leaf* next = nullptr;
-        Leaf() : Node(Node::Kind::Leaf) {}
+        Leaf() : Node(Node::Kind::Leaf) {
+            keys.reserve(MAX + 1);
+            vals.reserve(MAX + 1);
+        }
     };
     struct Internal : Node {
         std::vector<K> keys;
         std::vector<std::unique_ptr<Node>> children;
-        Internal() : Node(Node::Kind::Internal) {}
+        Internal() : Node(Node::Kind::Internal) {
+            keys.reserve(MAX + 1);
+            children.reserve(MAX + 2);
+        }
     };
     struct Ins {
         bool duplicate = false;
@@ -205,8 +222,12 @@ typename Tree<K, V, MaxKeys>::Ins Tree<K, V, MaxKeys>::insert_rec(Node* node, co
             return dup;
         }
         auto i = static_cast<std::ptrdiff_t>(it - leaf->keys.begin());
-        leaf->keys.insert(it, key);
-        leaf->vals.insert(leaf->vals.begin() + i, value);
+        // Copy inputs before mutating either parallel vector. Node vectors are
+        // pre-reserved and moves are noexcept, so the two inserts stay in sync.
+        K key_copy(key);
+        V value_copy(value);
+        leaf->keys.insert(it, std::move(key_copy));
+        leaf->vals.insert(leaf->vals.begin() + i, std::move(value_copy));
         if (leaf->keys.size() <= MAX) {
             return {};
         }
